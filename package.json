@@ -1,0 +1,9 @@
+{
+  "name": "lck-randomchat",
+  "version": "1.0.0",
+  "description": "LCK 팬 랜덤 1:1 채팅",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}

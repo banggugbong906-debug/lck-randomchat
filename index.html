@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>LCK 랜챗 – 롤 팬 트친 찾기</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--tx:#14182b;--sub:#667;--ac:#b8860b;--acb:#fff;--me:#14182b;--met:#fff;--ot:#e8eaf2;--bd:#d9dce8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1020;--card:#161c33;--tx:#eef0fa;--sub:#98a0c0;--ac:#e0b64a;--acb:#14182b;--me:#e0b64a;--met:#14182b;--ot:#222a47;--bd:#2a3254;color-scheme:dark}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"Pretendard","Noto Sans KR",sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+.scr{display:none;flex:1;flex-direction:column;padding:20px;min-height:0;overflow-y:auto}.scr.on{display:flex}
+h1{margin:8px 0 2px;font-size:28px;letter-spacing:-.5px}h1 b{color:var(--ac)}
+.sub{color:var(--sub);font-size:14px;margin:0 0 18px}
+label{display:block;font-size:13px;color:var(--sub);margin:14px 0 6px}
+input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px}
+.teams{display:flex;flex-wrap:wrap;gap:8px}
+.teams button{padding:8px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px}
+.teams button.s{background:var(--ac);color:var(--acb);border-color:var(--ac);font-weight:700}
+.btn{margin-top:22px;padding:15px;border:0;border-radius:14px;background:var(--ac);color:var(--acb);font-size:17px;font-weight:700;width:100%}
+.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd);margin-top:10px}
+.btn:disabled{opacity:.4}
+.age{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--sub);margin-top:16px}
+.note{font-size:12px;color:var(--sub);margin-top:14px}
+.c{margin:auto;text-align:center}.pulse{width:70px;height:70px;border-radius:50%;background:var(--ac);margin:0 auto 18px;animation:p 1.2s infinite}
+@keyframes p{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.top{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+.top .n{flex:1;min-width:0}.top .n b{display:block}.top .n span{font-size:12px;color:var(--sub)}
+.sm{padding:8px 11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px}
+.sm.a{background:var(--ac);color:var(--acb);border-color:var(--ac);font-weight:700}
+#log{flex:1;overflow-y:auto;padding:12px 0;display:flex;flex-direction:column;gap:8px;min-height:0}
+.m{max-width:78%;padding:9px 13px;border-radius:16px;background:var(--ot);align-self:flex-start;word-break:break-word}
+.m.me{background:var(--me);color:var(--met);align-self:flex-end}
+.sys{align-self:center;font-size:12px;color:var(--sub);text-align:center;padding:4px 10px;word-break:break-word}
+.sys a{color:var(--ac);font-weight:700}
+.bar{display:flex;gap:8px}.bar button{padding:0 18px;border:0;border-radius:12px;background:var(--ac);color:var(--acb);font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+<section class="scr on" id="s1">
+<h1>LCK <b>랜챗</b></h1>
+<p class="sub">최애팀 고르고, 랜덤 롤 팬이랑 수다 떨다가 맞으면 트친 맺기 🎮</p>
+<label>닉네임</label><input type="text" id="nick" maxlength="12" placeholder="예: 서폿장인">
+<label>최애팀 (1개)</label><div class="teams" id="teams"></div>
+<label>좋아하는 팀 (여러 개 가능)</label><div class="teams" id="teams2"></div>
+<label>💣 지뢰 (이런 건 싫어요)</label><input type="text" id="mine" maxlength="60" placeholder="예: 선수 비하, 팀 욕, 스포일러">
+<label>내 트위터 아이디 (서로 트친 맺기를 눌러야 공개돼요)</label><input type="text" id="hd" maxlength="16" placeholder="@없이 입력" autocapitalize="off" autocomplete="off">
+<label class="age"><input type="checkbox" id="age"> 만 14세 이상이에요</label>
+<button class="btn" id="go" disabled>랜덤 매칭 시작</button>
+<p class="note">개인정보(실명·연락처·주소)는 말하지 마세요. 불편하면 ‘신고’나 ‘다음’을 누르세요. 신고가 쌓이면 이용이 제한돼요. 비공식 팬 페이지입니다.</p>
+</section>
+<section class="scr" id="s2"><div class="c"><div class="pulse"></div><h2 id="wt">상대를 찾는 중…</h2><p class="sub" id="ws">지금 접속자 0명</p>
+<button class="btn g" id="cx">취소</button></div></section>
+<section class="scr" id="s3">
+<div class="top"><div class="n"><b id="pn"></b><span id="pt"></span></div><button class="sm a" id="tc">🐦 트친</button><button class="sm" id="nx">다음</button><button class="sm" id="rp">🚨</button></div>
+<div id="log"></div>
+<div class="bar"><input type="text" id="tx" maxlength="200" placeholder="메시지 입력" autocomplete="off"><button id="sd">전송</button></div>
+</section>
+</div>
+<script>
+const TEAMS=["T1","HLE","GEN","DK","KT","KRX","BFX","DNS","BRO","NS"];
+const $=i=>document.getElementById(i);
+const me={team:"",likes:[]};
+let ws=null,inChat=false,myAsk=false,online=0;
+const show=n=>["s1","s2","s3"].forEach(s=>$(s).classList.toggle("on",s===n));
+const chk=()=>{$("go").disabled=!($("nick").value.trim()&&me.team&&$("age").checked)};
+$("nick").oninput=chk;$("age").onchange=chk;
+TEAMS.forEach(t=>{
+ const b=document.createElement("button");b.textContent=t;
+ b.onclick=()=>{me.team=t;[...$("teams").children].forEach(x=>x.classList.toggle("s",x===b));chk()};$("teams").appendChild(b);
+ const c=document.createElement("button");c.textContent=t;
+ c.onclick=()=>{const i=me.likes.indexOf(t);i<0?me.likes.push(t):me.likes.splice(i,1);c.classList.toggle("s",i<0)};$("teams2").appendChild(c);
+});
+function sys(text,link){const d=document.createElement("div");d.className="sys";d.textContent=text;
+ if(link){const a=document.createElement("a");a.textContent="@"+link;a.href="https://x.com/"+link;a.target="_blank";a.rel="noopener noreferrer";d.appendChild(a)}
+ $("log").appendChild(d);$("log").scrollTop=1e9}
+function msg(t,mine){const d=document.createElement("div");d.className="m"+(mine?" me":"");d.textContent=t;$("log").appendChild(d);$("log").scrollTop=1e9}
+const tx=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+const setOnline=()=>{$("ws").textContent="지금 접속자 "+online+"명"};
+
+function connect(cb){
+ ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host);
+ ws.onopen=cb;
+ ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}
+  if(d.t==="online"){online=d.n;setOnline()}
+  else if(d.t==="paired")openChat(d.partner);
+  else if(d.t==="m")msg(d.x,false);
+  else if(d.t==="ask"){sys("상대가 트친을 원해요 🐦")}
+  else if(d.t==="h"){d.x&&/^[A-Za-z0-9_]{1,15}$/.test(d.x)?sys("트친 성사! 🎉 ",d.x):sys("서로 원했지만 상대가 아이디를 적지 않았어요.")}
+  else if(d.t==="ended"){inChat=false;sys("상대가 나갔어요. ‘다음’을 눌러 새 상대를 찾아보세요.")}
+  else if(d.t==="banned"){inChat=false;show("s1");alert("신고가 누적되어 잠시 이용이 제한됐어요.")}};
+ ws.onclose=()=>{if(inChat)sys("연결이 끊겼어요. 새로고침해주세요.");else if($("s2").classList.contains("on")){$("wt").textContent="연결이 끊겼어요";$("ws").textContent="새로고침해주세요"}};
+}
+$("go").onclick=()=>{connect(()=>{join();});show("s2");$("wt").textContent="상대를 찾는 중…";setOnline()};
+function join(){tx({t:"join",nick:$("nick").value.trim(),team:me.team,likes:me.likes,mine:$("mine").value.trim(),handle:$("hd").value.trim()})}
+function openChat(p){
+ inChat=true;myAsk=false;$("log").innerHTML="";$("tc").disabled=false;$("tc").textContent="🐦 트친";
+ $("pn").textContent=p.nick;const same=p.team===me.team;
+ $("pt").textContent="최애 "+p.team+(same?" · 같은 팀이에요!":" · 라이벌 매치?");
+ show("s3");sys(same?"최애팀이 같아요 🔥 첫인사 해보세요":"좋아하는 선수 얘기로 시작해보세요");
+ const L=(p.likes||[]).filter(x=>TEAMS.includes(x)&&x!==p.team);
+ if(L.length)sys("좋아하는 팀: "+L.join(", "));
+ if(p.mine)sys("💣 상대 지뢰: "+p.mine);
+ if($("mine").value.trim())sys("내 지뢰: "+$("mine").value.trim());
+}
+function send(){const x=$("tx").value.trim();if(!x||!inChat)return;$("tx").value="";msg(x,true);tx({t:"msg",x})}
+$("sd").onclick=send;$("tx").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)send()};
+$("tc").onclick=()=>{if(!inChat||myAsk)return;if(!/^[A-Za-z0-9_]{1,15}$/.test($("hd").value.trim().replace(/^@/,""))){sys("처음 화면에 올바른 트위터 아이디를 적어야 해요.");return}
+ myAsk=true;$("tc").disabled=true;$("tc").textContent="요청함…";tx({t:"ask"});sys("트친 요청을 보냈어요. 상대도 누르면 아이디가 공개돼요.")};
+$("nx").onclick=()=>{inChat=false;tx({t:"next"});$("log").innerHTML="";show("s2");$("wt").textContent="상대를 찾는 중…";setOnline()};
+$("rp").onclick=()=>{if(!inChat){sys("신고할 상대가 없어요.");return}if(!confirm("이 상대를 신고하고 대화를 끝낼까요?"))return;inChat=false;tx({t:"report"});show("s2");$("wt").textContent="상대를 찾는 중…";setOnline()};
+$("cx").onclick=()=>{tx({t:"cancel"});show("s1")};
+document.addEventListener("visibilitychange",()=>{});
+</script>
+</body>
+</html>
